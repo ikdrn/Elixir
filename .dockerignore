@@ -1,0 +1,31 @@
+# Git
+.git
+.gitignore
+.gitattributes
+
+# IDEs
+.vscode
+.idea
+*.swp
+*.swo
+*~
+.DS_Store
+.elixir_ls
+
+# Dependencies
+deps/
+_build/
+
+# Testing
+test/
+
+# Documentation
+*.md
+ARCHITECTURE.md
+README.md
+
+# Misc
+.env
+.env.local
+*.log
+tmp/

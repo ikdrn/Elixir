@@ -32,9 +32,9 @@ defmodule ElixirChat.Application do
 
     case result do
       {:ok, _pid} ->
-        IO.puts("\n✅ ElixirChat Server Started Successfully!")
-        IO.puts("📍 Listening on port 4000")
-        IO.puts("🔗 Connect with: nc localhost 4000")
+        IO.puts("\n✅ ElixirChat サーバー起動完了！")
+        IO.puts("📍 TCPサーバー: localhost:4000")
+        IO.puts("🔗 コマンド: nc localhost 4000")
         result
 
       error ->

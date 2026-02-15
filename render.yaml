@@ -1,0 +1,45 @@
+services:
+  - type: web
+    name: elixir-chat
+    runtime: docker
+    plan: free
+
+    # GitHub/GitLabのリポジトリ情報
+    # repo: https://github.com/YOUR_USERNAME/Elixir
+
+    # ビルドコマンド
+    buildCommand: "mix deps.get && mix compile"
+
+    # 起動コマンド
+    startCommand: "mix run --no-halt"
+
+    # 環境変数
+    envVars:
+      - key: MIX_ENV
+        value: prod
+      - key: PORT
+        value: "8080"
+
+    # ポート設定
+    ports:
+      - port: 4000
+        protocol: TCP
+        # Renderの無料プランではTCP ポートは使用できません
+        # HTTPサーバー (port 8080) を使用してください
+      - port: 8080
+        protocol: HTTP
+
+    # リージョン
+    region: singapore
+
+    # スケーリング設定
+    scaling:
+      minInstances: 1
+      maxInstances: 3
+
+    # ヘルスチェック
+    healthCheckPath: "/api/health"
+
+    # ビルド設定
+    docker:
+      dockerfile: ./Dockerfile

@@ -22,8 +22,9 @@ defmodule ElixirChat.MixProject do
   # Run "mix help deps" to learn about dependencies.
   defp deps do
     [
-      # Pure Elixir implementation - no external dependencies required
-      # This showcases Elixir's core features without external deps
+      # HTTP server for web UI and REST API (for Render deployment)
+      {:plug_cowboy, "~> 2.6", only: [:prod]},
+      {:jason, "~> 1.4", only: [:prod]}
     ]
   end
 end
