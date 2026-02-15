@@ -1,174 +1,172 @@
 # ElixirChat 🚀
 
-A **real-time chat application** built with Elixir, demonstrating the language's core features and strengths.
+Elixirで構築された**リアルタイムチャットアプリケーション**。Elixirの特徴と強みを実践的に示します。
 
-## 📋 Overview
+## 📋 概要
 
-ElixirChat is a concurrent, fault-tolerant chat system that leverages Elixir's unique capabilities:
+ElixirChatは、Elixirの独自の機能を活かした並行処理・耐障害性を備えたチャットシステムです：
 
-- **🔄 Concurrency**: Handles thousands of concurrent connections efficiently
-- **🛡️ Fault Tolerance**: Self-healing processes with OTP supervision
-- **⚡ Pattern Matching**: Elegant message routing and data extraction
-- **♻️ Immutability**: Functional state management
-- **🌐 Distributed**: Can scale across multiple nodes
-- **📡 Real-time**: Instant message broadcasting
+- **🔄 並行処理**: 数千の同時接続を効率的に処理
+- **🛡️ 耐障害性**: OTP 監督ツリーによる自己復旧
+- **⚡ パターンマッチング**: 優雅なメッセージルーティング
+- **♻️ イミュータビリティ**: 関数型状態管理
+- **🌐 分散対応**: 複数ノードでのスケーリング可能
+- **📡 リアルタイム**: 即座なメッセージ配信
 
-## ✨ Elixir Features Demonstrated
+## ✨ 実装されたElixirの機能
 
-### 1. **GenServer for Concurrent State Management**
-- `ChatRoom`: Manages a single chat room with multiple users
-- `UserManager`: Tracks all connected user sessions
-- Pattern matching for elegant message handling
+### 1. **GenServer による並行状態管理**
+- `ChatRoom`: 複数ユーザーを持つ単一チャットルーム管理
+- `UserManager`: 接続ユーザーセッション追跡
+- パターンマッチングによる優雅なメッセージハンドリング
 
 ```elixir
 def handle_call({:add_user, user_name, user_pid}, _from, state) do
   case state.users do
-    %{^user_name => _} -> {:reply, {:error, "User already in room"}, state}
-    _ -> # Add user...
+    %{^user_name => _} -> {:reply, {:error, "ユーザーが既にルーム内"}, state}
+    _ -> # ユーザーを追加...
   end
 end
 ```
 
-### 2. **OTP Supervision Trees**
-Automatic process management and recovery:
+### 2. **OTP 監督ツリー**
+自動的なプロセス管理と復旧：
 ```
-Supervisor (one_for_one strategy)
+Supervisor (one_for_one戦略)
 ├── UserManager (GenServer)
 ├── RoomSupervisor (DynamicSupervisor)
 │   └── ChatRoom :default (GenServer)
 └── TCPServer (GenServer)
 ```
 
-### 3. **Process Monitoring & Fault Tolerance**
-- Monitors user processes for disconnections
-- Automatic cleanup on process death
-- `Process.monitor/1` for supervised links
+### 3. **プロセス監視と耐障害性**
+- ユーザープロセスの断線検出
+- プロセス死亡時の自動クリーンアップ
+- `Process.monitor/1` による監督リンク
 
-### 4. **Pattern Matching**
-- Message routing: `/login <name>`, `/msg <text>`, `/quit`
-- TCP protocol parsing with elegant case expressions
-- Destructuring in function arguments
+### 4. **パターンマッチング**
+- メッセージルーティング: `/login <name>`、`/msg <text>`、`/quit`
+- TCP プロトコル解析（優雅な case 式）
+- 関数引数の分解割当
 
-### 5. **Immutable State Updates**
+### 5. **イミュータブルな状態更新**
 ```elixir
-# State is never mutated; new maps are created
+# 状態は変更されず、新しいマップが作成される
 new_users = Map.put(state.users, user_name, user_pid)
 new_state = %{state | users: new_users}
 ```
 
-### 6. **ETS (Erlang Term Storage)**
-Persistent, in-memory storage for user sessions:
+### 6. **ETS（Erlang Term Storage）**
+ユーザーセッションの永続的なメモリ内ストレージ：
 ```elixir
 :ets.new(:user_sessions, [:set, :public, :named_table])
 :ets.insert(:user_sessions, {user_name, user_pid, timestamp})
 ```
 
-### 7. **Message Passing & Broadcasting**
-Real-time message distribution to all connected clients:
+### 7. **メッセージパッシングとブロードキャスト**
+すべての接続クライアントへのリアルタイムメッセージ配信：
 ```elixir
 Enum.each(state.users, fn {_name, user_pid} ->
   send(user_pid, {:message, from_user, message})
 end)
 ```
 
-## 🏗️ Architecture
+## 🏗️ アーキテクチャ
 
-### Modules
+### モジュール構成
 
-| Module | Purpose |
-|--------|---------|
-| `ElixirChat` | Main API and entry point |
-| `ElixirChat.Application` | Application startup & supervision |
-| `ElixirChat.ChatRoom` | GenServer managing a single chat room |
-| `ElixirChat.UserManager` | GenServer managing user sessions |
-| `ElixirChat.TCPServer` | TCP server accepting client connections |
+| モジュール | 役割 |
+|----------|------|
+| `ElixirChat` | メイン API とエントリーポイント |
+| `ElixirChat.Application` | アプリケーション起動と監督 |
+| `ElixirChat.ChatRoom` | 単一チャットルーム管理 GenServer |
+| `ElixirChat.UserManager` | ユーザーセッション管理 GenServer |
+| `ElixirChat.TCPServer` | クライアント接続受け入れ |
 
-### Data Flow
+### データフロー
 
 ```
-TCP Client
+TCP クライアント
     ↓
 TCPServer (port 4000)
     ↓
-Command Parser (pattern matching)
+コマンドパーサー (パターンマッチング)
     ↓
-UserManager ← Registration/Lookup
+UserManager ← ユーザー登録/検索
     ↓
-ChatRoom ← Message routing
+ChatRoom ← メッセージルーティング
     ↓
-Broadcasting to all users
+すべてのユーザーにブロードキャスト
 ```
 
-## 🚀 Getting Started
+## 🚀 クイックスタート
 
-### Prerequisites
-- Elixir 1.14+
-- Erlang OTP 25+
+### 前提条件
+- Elixir 1.14以上
+- Erlang OTP 25以上
 
-### Installation & Running
+### インストールと実行
 
 ```bash
-# Install dependencies
+# 依存関係を取得
 mix deps.get
 
-# Run tests
+# テストを実行
 mix test
 
-# Start the application
+# サーバーを起動
 mix run --no-halt
-# Or in interactive mode:
-iex -S mix
 
-# In another terminal, connect:
+# 別のターミナルで接続
 nc localhost 4000
 ```
 
-### Usage Example
+### 使用例
 
 ```
 $ nc localhost 4000
 /login alice
 ✅ Welcome alice!
-Commands: /msg <message>, /users, /rooms, /quit
+コマンド: /msg <message>, /users, /rooms, /quit
 
-/msg Hello everyone!
-[User 'bob' joins]
+/msg みんなへ！
+[ユーザー 'bob' が参加]
 💬 bob: Hi alice!
 
 /users
-👥 Active users: alice, bob, charlie
+👥 アクティブユーザー: alice, bob, charlie
 
 /quit
-👋 Goodbye!
+👋 さようなら！
 ```
 
-## 🧪 Testing
+## 🧪 テスト実行
 
-The test suite covers:
-- User registration and management
-- Chat room creation and message broadcasting
-- Fault tolerance and process monitoring
-- API functionality
+テストスイートは以下をカバーしています：
+- ユーザー登録と管理
+- チャットルーム作成とメッセージブロードキャスト
+- 耐障害性とプロセス監視
+- API 機能
 
 ```bash
 mix test
 ```
 
-## 📊 Key Elixir Concepts
+## 📊 Elixir の主要概念
 
-### 1. **Concurrency Model (Lightweight Processes)**
-- Millions of processes possible (not OS threads)
-- Each user connection = one Erlang process
-- Minimal memory overhead per process
+### 1. **並行処理モデル（軽量プロセス）**
+- 数百万のプロセス対応（OS スレッドではない）
+- 各ユーザー接続 = 1 つの Erlang プロセス
+- プロセスあたり最小限のメモリオーバーヘッド
 
-### 2. **"Let It Crash" Philosophy**
-- Processes fail gracefully
-- Supervisors restart failed processes
-- No global exception handling needed
+### 2. **"失敗させろ"哲学**
+- プロセスは優雅に失敗する
+- 監督者が失敗したプロセスを再開
+- グローバル例外処理は不要
 
-### 3. **Pattern Matching**
+### 3. **パターンマッチング**
 ```elixir
-# Instead of if/else chains:
+# if/else チェーンの代わり：
 case message do
   "/login " <> name -> {:login, name}
   "/msg " <> text -> {:message, text}
@@ -177,19 +175,19 @@ case message do
 end
 ```
 
-### 4. **Immutable Data Structures**
-- All data is immutable
-- No race conditions from shared mutable state
-- Functional updates create new versions
+### 4. **イミュータブルなデータ構造**
+- すべてのデータはイミュータブル
+- 共有可能なミュータブル状態による競合状態なし
+- 関数型アップデートで新しいバージョンを作成
 
-### 5. **The BEAM VM**
-- Erlang VM designed for distributed, fault-tolerant systems
-- Hot code reloading support
-- Built-in clustering capabilities
+### 5. **BEAM VM**
+- 分散、耐障害性システム向けに設計された Erlang VM
+- ホットコードリローディング対応
+- ビルトイン・クラスタリング機能
 
-## 🔧 Customization
+## 🔧 カスタマイズ
 
-### Add a New Chat Room
+### 新しいチャットルームを追加
 
 ```elixir
 iex> {:ok, _pid} = DynamicSupervisor.start_child(
@@ -202,7 +200,7 @@ iex> ElixirChat.ChatRoom.add_user(:general, "alice", self())
 :ok
 ```
 
-### Monitor Active Users
+### アクティブユーザーを監視
 
 ```elixir
 iex> ElixirChat.list_users()
@@ -218,32 +216,67 @@ iex> ElixirChat.room_info(:default)
 }
 ```
 
-## 📈 Performance Characteristics
+## 📈 パフォーマンス特性
 
-- **Concurrency**: 1000+ simultaneous connections on a single machine
-- **Latency**: <1ms message delivery (local network)
-- **Memory**: ~4KB per connected user
-- **Throughput**: 100,000+ messages/second
+- **並行性**: 単一マシンで1000+ 同時接続
+- **遅延**: <1ms メッセージ配信（ローカルネットワーク）
+- **メモリ**: 接続ユーザーあたり ~4KB
+- **スループット**: 秒間 100,000+ メッセージ
 
-## 🌟 Why Elixir for Chat Systems?
+## 🌟 チャットシステムに Elixir を選ぶ理由
 
-1. **Built for Concurrency**: BEAM VM optimized for many concurrent processes
-2. **Hot Code Reloading**: Update code without restarting the system
-3. **Clustering**: Distribute across multiple nodes transparently
-4. **Reliability**: Systems stay up (99.9999999% uptime examples in production)
-5. **Developer Experience**: Powerful pattern matching and functional paradigms
+1. **並行処理向け設計**: BEAM VM は多くの同時プロセス最適化
+2. **ホットコードリロード**: システムを再起動せずコード更新
+3. **クラスタリング**: 複数ノードに透過的に分散可能
+4. **信頼性**: 本番環境で 99.9999999% アップタイム実績
+5. **開発体験**: 強力なパターンマッチングと関数型パラダイム
 
-## 📚 Learning Resources
+## 📚 学習リソース
 
-- [Elixir Official Docs](https://elixir-lang.org)
-- [Programming Elixir by Dave Thomas](https://pragprog.com/titles/elixir/programming-elixir-1-6/)
-- [Designing for Scalability with Erlang/OTP](https://www.oreilly.com/library/view/designing-for-scalability/9781491962350/)
-- [Phoenix Framework](https://www.phoenixframework.org) - Web framework for Elixir
+- [Elixir 公式ドキュメント](https://elixir-lang.org)
+- [Elixir School（日本語）](https://elixirschool.com/ja)
+- 書籍: 「Programming Elixir by Dave Thomas」
+- [Erlang/OTP によるスケーラビリティ設計](https://www.oreilly.com/library/view/designing-for-scalability/9781491962350/)
+- [Phoenix フレームワーク](https://www.phoenixframework.org) - Elixir Web フレームワーク
 
-## 📝 License
+## 📖 ドキュメント
 
-MIT License - See LICENSE for details
+詳細なドキュメントをご覧ください：
+
+- **[SETUP_GUIDE_JP.md](./SETUP_GUIDE_JP.md)** - インストールと使用方法（日本語）
+- **[DEPLOYMENT_GUIDE_JP.md](./DEPLOYMENT_GUIDE_JP.md)** - Render デプロイガイド（日本語）
+- **[ARCHITECTURE.md](./ARCHITECTURE.md)** - 技術設計書（英語）
+
+## 🐳 Docker での実行
+
+```bash
+# イメージをビルド
+docker build -t elixir-chat .
+
+# コンテナを実行
+docker run -p 4000:4000 elixir-chat
+
+# 接続テスト
+nc localhost 4000
+```
+
+## ☁️ Render でのデプロイ
+
+```bash
+# GitHub にプッシュ
+git push origin claude/elixir-app-features-rkA3a
+
+# Render ダッシュボードで Web Service を作成
+# → リポジトリを選択
+# → 自動ビルド＆デプロイが開始
+
+# 詳細は DEPLOYMENT_GUIDE_JP.md を参照
+```
+
+## 📝 ライセンス
+
+MIT ライセンス - 詳細は LICENSE を参照
 
 ---
 
-**Created with ❤️ to demonstrate Elixir's power for building concurrent, fault-tolerant systems.**
+**Elixir の並行処理とフォールトトレランス機能を示すために ❤️ で作成されました。**
